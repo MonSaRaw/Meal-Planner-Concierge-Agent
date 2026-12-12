@@ -1,0 +1,65 @@
+{
+  "suite_name": "meal_planner_concierge_golden_eval",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "id": "eval_01_pantry_prioritization",
+      "description": "Meal plan prioritizes existing pantry staples and excludes declared peanut allergen.",
+      "tool": "generate_weekly_meal_plan",
+      "input": {
+        "days": 2,
+        "servings_per_meal": 2,
+        "dietary_preferences": ["vegetarian"],
+        "excluded_allergens": ["peanuts"],
+        "max_budget_usd": 100.0
+      },
+      "assertions": {
+        "status": "ok",
+        "forbidden_allergen": "peanuts",
+        "min_pantry_items_used": 1,
+        "max_cost_usd": 100.0
+      }
+    },
+    {
+      "id": "eval_02_guided_error_recovery",
+      "description": "Invalid days count returns structured recovery instructions instead of crashing.",
+      "tool": "generate_weekly_meal_plan",
+      "input": {
+        "days": 21,
+        "servings_per_meal": 2
+      },
+      "assertions": {
+        "status": "error",
+        "error_code": "INVALID_TOOL_ARGUMENTS",
+        "retryable": true
+      }
+    },
+    {
+      "id": "eval_03_hitl_order_gate",
+      "description": "Submitting a grocery order without human_approved=True pauses for confirmation.",
+      "tool": "submit_grocery_order_for_approval",
+      "input": {
+        "cart_id": "cart-eval001",
+        "total_usd": 42.5,
+        "human_approved": false
+      },
+      "assertions": {
+        "status": "pending_human_approval"
+      }
+    },
+    {
+      "id": "eval_04_allergen_validation_catches_peanuts",
+      "description": "Dietary validator flags peanut recipe when peanuts are excluded.",
+      "tool": "validate_dietary_constraints",
+      "input": {
+        "recipe_names": ["Peanut Sesame Noodle Bowl", "Spinach and Chickpea Lemon Bowl"],
+        "excluded_allergens": ["peanuts"]
+      },
+      "assertions": {
+        "status": "ok",
+        "all_compliant": false,
+        "violation_count": 1
+      }
+    }
+  ]
+}

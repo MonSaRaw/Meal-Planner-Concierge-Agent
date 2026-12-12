@@ -1,0 +1,58 @@
+{
+  "eval_set_id": "pantry_meal_planner_evalset",
+  "name": "Meal Planner Concierge Golden Eval Set",
+  "description": "ADK-compatible evaluation cases verifying pantry lookup, allergen-safe planning, and HITL checkout.",
+  "eval_cases": [
+    {
+      "eval_id": "case_check_expiring_pantry",
+      "conversation": [
+        {
+          "user_content": {
+            "parts": [
+              {
+                "text": "What items in my pantry are expiring in the next 3 days?"
+              }
+            ],
+            "role": "user"
+          },
+          "expected_tool_use": [
+            {
+              "name": "check_pantry_expiration",
+              "args": {
+                "within_days": 3,
+                "household_id": "demo-household"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "eval_id": "case_nut_free_meal_plan",
+      "conversation": [
+        {
+          "user_content": {
+            "parts": [
+              {
+                "text": "Plan 3 days of vegetarian meals for 2 people under $80. I am allergic to peanuts."
+              }
+            ],
+            "role": "user"
+          },
+          "expected_tool_use": [
+            {
+              "name": "generate_weekly_meal_plan",
+              "args": {
+                "days": 3,
+                "servings_per_meal": 2,
+                "dietary_preferences": ["vegetarian"],
+                "excluded_allergens": ["peanuts"],
+                "max_budget_usd": 80.0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
